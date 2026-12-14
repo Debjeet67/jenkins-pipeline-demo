@@ -5,7 +5,7 @@ app = Flask(__name__)
 @app.route("/")
 def home():
     return jsonify({
-        "message": "Welcome to my DevOps CI/CD project!",
+        "message": "My CI/CD pipeline is fully automated!",
         "status": "Application is running successfully",
         "technology": "Python Flask"
     })
