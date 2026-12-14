@@ -6,6 +6,7 @@ pipeline {
         IMAGE_NAME = 'devops-flask-app'
         IMAGE_TAG = 'latest'
         DOCKERHUB_REPO = 'debjeetsarkar661/devops-flask-app'
+        EC2_HOST = '16.171.170.134'
     }
 
     stages {
@@ -53,6 +54,20 @@ pipeline {
                 }
             }
         }
+
+        stage('Deploy to EC2') {
+            steps {
+                withCredentials([sshUserPrivateKey(
+                    credentialsId: 'ec2-ssh-key',
+                    keyFileVariable: 'SSH_KEY'
+                )]) {
+                    sh '''
+                        ssh -i "$SSH_KEY" -o StrictHostKeyChecking=no ec2-user@${EC2_HOST} "docker pull ${DOCKERHUB_REPO}:${IMAGE_TAG} && (docker stop flask-app || true) && (docker rm flask-app || true) && docker run -d --name flask-app -p 5000:5000 --restart unless-stopped ${DOCKERHUB_REPO}:${IMAGE_TAG}"
+                    '''
+                }
+            }
+        }
     }
 }
 
+                    
